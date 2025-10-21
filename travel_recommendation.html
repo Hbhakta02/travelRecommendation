@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TravelGuide</title>
+  
+  <style>
+    :root{
+      --bg-overlay: linear-gradient(180deg, rgba(3, 7, 18, .55) 0%, rgba(3, 7, 18, .35) 40%, rgba(3, 7, 18, .6) 100%);
+      --brand: #10b981;          
+      --brand-strong:#0ea5e9;     
+      --text:#f8fafc;             
+      --muted:#cbd5e1;         
+      --glass: rgba(15, 23, 42, .35);
+      --glass-border: rgba(148, 163, 184, .35);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0 }
+    html,body{ height:100% }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #0b1220;
+      overflow-x:hidden;
+    }
+
+    .page {
+      position: relative;
+      min-height: 100vh;
+      background-image: url('city.jpg');   
+      background-size: cover;
+      background-position: center;
+      isolation:isolate;
+    }
+    .page::after{
+      content:"";
+      position:absolute; inset:0;
+      background: var(--bg-overlay);
+      z-index:0;
+    }
+
+    nav{
+      position: sticky; top:0; z-index: 10;
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 14px clamp(16px, 4vw, 56px);
+      backdrop-filter: blur(10px);
+      background: var(--glass);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:700;
+      letter-spacing:.4px;
+    }
+    .brand img{
+      width:40px; height:40px; object-fit:contain;
+      filter: brightness(.82) contrast(1.05) saturate(.95);
+    }
+
+    .nav-links{
+      display:flex; align-items:center; gap: 20px;
+    }
+    .nav-links a{
+      color: var(--text); text-decoration:none; font-weight:600;
+      opacity:.9; transition: opacity .2s ease, color .2s ease;
+    }
+    .nav-links a:hover{ color: var(--brand-strong); opacity:1 }
+
+    .search{
+      display:flex; align-items:center; gap:8px;
+      background: rgba(2, 6, 23, .55);
+      border:1px solid var(--glass-border);
+      padding:8px 10px 8px 12px; border-radius:999px;
+    }
+    .search input{
+      width:min(34vw, 320px);
+      background: transparent; border:none; outline:none; color:var(--text);
+      font-size:.95rem;
+    }
+    .btn{
+      border:none; cursor:pointer; font-weight:700;
+      padding:8px 14px; border-radius:999px; transition: transform .06s ease, background .2s ease;
+    }
+    .btn:active{ transform: translateY(1px) }
+    .btn-primary{ background: linear-gradient(90deg, var(--brand), var(--brand-strong)); color:white }
+    .btn-ghost{ background: transparent; color: var(--muted) }
+    .btn-ghost:hover{ background: rgba(255,255,255,.06) }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: clamp(40px, 8vw, 100px);
+      gap: 60px;
+      min-height: calc(100vh - 72px);
+    }
+
+    /* Intro section */
+    .intro {
+      flex: 0 0 55%;
+      display: grid;
+      align-items: center;
+    }
+    .intro-inner{
+      display: grid;
+      gap: 32px;
+    }
+    .eyebrow{
+      font-size:1rem;
+      letter-spacing:.22em;
+      text-transform:uppercase;
+      color: var(--muted);
+    }
+    h1{
+      font-size: clamp(3rem, 6vw, 6rem);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    h1 strong{
+      background: linear-gradient(90deg, var(--brand), var(--brand-strong));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lead{
+      max-width: 65ch;
+      color: #e2e8f0;
+      line-height:1.75;
+      font-size: 1.15rem;
+    }
+    .cta{
+      display:flex; gap:16px; flex-wrap:wrap; margin-top:10px;
+    }
+    .cta .btn-primary{
+      font-size:1.05rem;
+      padding:12px 22px;
+    }
+
+    #results {
+      flex: 1;
+      max-width: 45%;
+      display: none;
+    }
+    #results.show {
+      display: block;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      overflow-y: auto;
+      max-height: 75vh;
+      backdrop-filter: blur(6px);
+    }
+
+    .social{
+      position: fixed; left: clamp(14px, 3vw, 26px); bottom: clamp(14px, 3vw, 26px); z-index: 11;
+      display:flex; align-items:center; gap:14px; padding:10px 12px;
+      background: var(--glass); border:1px solid var(--glass-border); border-radius:999px;
+      backdrop-filter: blur(8px);
+    }
+    .social a{
+      display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
+      transition: background .2s ease, transform .06s ease;
+    }
+    .social a:hover{ background: rgba(255,255,255,.08) }
+    .social img{
+      width:18px; height:18px; filter: brightness(0) invert(1) opacity(.92);
+    }
+
+    @media (max-width: 900px){
+      .content { flex-direction: column; align-items: center; }
+      #results, #results.show { max-width: 100%; width: 100%; margin-top: 20px; }
+      .intro { flex: none; width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <nav>
+      <div class="brand" aria-label="TravelGuide">
+        <img src="logo.png" alt="TravelGuide logo" />
+        <span>TravelGuide</span>
+      </div>
+
+      <div class="nav-links" role="navigation" aria-label="Primary">
+        <a href="travel_recommendation.html" aria-current="page">Home</a>
+        <a href="about.html">About&nbsp;Us</a>
+        <a href="contact.html">Contact&nbsp;Us</a>
+      </div>
+
+      <form class="search" role="search" onsubmit="return false;">
+        <input type="search" placeholder="Enter a destination or keyword" aria-label="Search"/>
+        <button class="btn btn-primary" type="button">Search</button>
+        <button class="btn btn-ghost" type="button">Clear</button>
+      </form>
+    </nav>
+
+    <section class="content">
+      <header class="intro">
+        <div class="intro-inner">
+          <span class="eyebrow">Your next chapter awaits</span>
+          <h1>Explore. Dream. <strong>Go.</strong></h1>
+          <p class="lead">
+            Build journeys that feel like you. From neon cityscapes to hidden coastal towns,
+            TravelGuide curates stays, food, and experiences so every trip feels effortless—and unforgettable.
+          </p>
+          <div class="cta">
+            <button class="btn btn-primary" type="button">Book Now</button>
+          </div>
+        </div>
+      </header>
+
+      <section id="results"></section>
+    </section>
+
+    <div class="social" aria-label="Social links">
+      <a href="#" aria-label="X / Twitter"><img src="X.png" alt="X"></a>
+      <a href="#" aria-label="Facebook"><img src="facebook.png" alt="Facebook"></a>
+      <a href="#" aria-label="Instagram"><img src="instagram.png" alt="Instagram"></a>
+      <a href="#" aria-label="YouTube"><img src="youtube.png" alt="YouTube"></a>
+    </div>
+  </div>
+
+  <script src="travel_recommendation.js"></script>
+</body>
+</html>
